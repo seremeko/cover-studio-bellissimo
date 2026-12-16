@@ -39,7 +39,7 @@ Progetto personale di **Meko**, progettato con una pipeline audio pulita (zero A
 
 ```text
 MEKO-COVER-STUDIO/
-|-- cartella dello studio/
+|-- Meko_Cover_Studio/
 |   |-- app.py                  # Applicazione principale Gradio + pipeline backend
 |   |-- make_sprites.py         # Generatore degli asset pixel art locali (sfondo e sprite)
 |   |-- avvia_studio.bat        # Script di avvio rapido per Windows
@@ -168,7 +168,7 @@ python -m pip install gradio
 ## Avvio rapido
 
 ### Su Windows con doppio click
-Avvia `avvia_studio.bat` dalla cartella dello studio (non spostare il file sul Desktop). Il launcher trova il repository in base alla propria posizione e usa `venv\Scripts\python.exe`; il browser si apre automaticamente su `http://127.0.0.1:7860`.
+Avvia `avvia_studio.bat` dalla cartella `Meko_Cover_Studio` (non spostare il file sul Desktop). Il launcher trova il repository in base alla propria posizione e cerca `venv` o `.venv` nella root del progetto e nella cartella superiore; il browser si apre automaticamente su `http://127.0.0.1:7860`.
 
 ### Da terminale
 

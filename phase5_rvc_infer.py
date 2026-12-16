@@ -3,9 +3,11 @@ import sys
 
 project_root = os.path.dirname(os.path.abspath(__file__))
 rvc_dir = os.path.join(project_root, "rvc_cli")
-_venv_dir = os.path.abspath(os.path.join(os.path.dirname(sys.executable), ".."))
-ffmpeg_dir = os.path.join(_venv_dir, "Lib", "site-packages", "static_ffmpeg", "bin", "win32")
-os.environ["PATH"] = ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
+ffmpeg_dir = os.path.join(
+    sys.prefix, "Lib", "site-packages", "static_ffmpeg", "bin", "win32"
+)
+if os.path.isdir(ffmpeg_dir):
+    os.environ["PATH"] = ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
 
 os.chdir(rvc_dir)
 if rvc_dir not in sys.path:

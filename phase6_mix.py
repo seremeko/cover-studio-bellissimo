@@ -19,11 +19,17 @@ from pedalboard import (
 project_root = os.path.dirname(os.path.abspath(__file__))
 os.chdir(project_root)
 
-_venv_dir = os.path.abspath(os.path.join(os.path.dirname(sys.executable), ".."))
-ffmpeg_dir = os.path.join(_venv_dir, "Lib", "site-packages", "static_ffmpeg", "bin", "win32")
-os.environ["PATH"] = ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
+ffmpeg_dir = os.path.join(
+    sys.prefix, "Lib", "site-packages", "static_ffmpeg", "bin", "win32"
+)
+if os.path.isdir(ffmpeg_dir):
+    os.environ["PATH"] = ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
 ffmpeg_exe = os.path.join(ffmpeg_dir, "ffmpeg.exe")
 ffprobe_exe = os.path.join(ffmpeg_dir, "ffprobe.exe")
+if not os.path.isfile(ffmpeg_exe):
+    ffmpeg_exe = shutil.which("ffmpeg") or "ffmpeg"
+if not os.path.isfile(ffprobe_exe):
+    ffprobe_exe = shutil.which("ffprobe") or "ffprobe"
 
 AudioSegment.converter = ffmpeg_exe
 AudioSegment.ffprobe = ffprobe_exe

@@ -3,14 +3,27 @@ import shutil
 import subprocess
 import sys
 
-ffmpeg_dir = r"C:\Users\seren\Desktop\Progetto_Pandetta_Miku\venv\Lib\site-packages\static_ffmpeg\bin\win32"
-os.environ["PATH"] = ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
+project_root = os.path.dirname(os.path.abspath(__file__))
+os.chdir(project_root)
 
-demucs_exe = r"C:\Users\seren\Desktop\Progetto_Pandetta_Miku\venv\Scripts\demucs.exe"
+ffmpeg_dir = os.path.join(
+    sys.prefix, "Lib", "site-packages", "static_ffmpeg", "bin", "win32"
+)
+if os.path.isdir(ffmpeg_dir):
+    os.environ["PATH"] = ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
+elif shutil.which("ffmpeg"):
+    ffmpeg_exe = shutil.which("ffmpeg")
+    os.environ["PATH"] = os.path.dirname(ffmpeg_exe) + os.pathsep + os.environ.get("PATH", "")
 
-print("Running Demucs vocal separation (--two-stems=vocals) on miku_original.wav and kaito_original.wav...", flush=True)
+print(
+    "Running Demucs vocal separation (--two-stems=vocals) "
+    "on miku_original.wav and kaito_original.wav...",
+    flush=True,
+)
 cmd = [
-    demucs_exe,
+    sys.executable,
+    "-m",
+    "demucs",
     "--two-stems=vocals",
     "-n", "htdemucs",
     "miku_original.wav",

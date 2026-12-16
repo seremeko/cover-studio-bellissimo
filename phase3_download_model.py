@@ -2,6 +2,9 @@ import os
 import zipfile
 from huggingface_hub import hf_hub_download
 
+project_root = os.path.dirname(os.path.abspath(__file__))
+os.chdir(project_root)
+
 os.makedirs("models/pandetta", exist_ok=True)
 
 candidates = [

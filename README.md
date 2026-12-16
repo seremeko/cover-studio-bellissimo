@@ -1,6 +1,6 @@
-# AI Cover Studio (Cover Studio Bellissimo)
+# Meko Cover Studio
 
-Applicazione desktop e web locale sviluppata in Python e Gradio per generare AI Cover vocali (Voce Singola o Duetto) interamente in locale, basata su **Demucs**, **RVC v2 (`rmvpe`)**, **PyWorld**, **Pedalboard** e **FFmpeg**.
+Applicazione desktop e web locale sviluppata in Python e Gradio per creare cover vocali (Voce Singola o Duetto) interamente in locale, basata su **Demucs**, **RVC v2 (`rmvpe`)**, **PyWorld**, **Pedalboard** e **FFmpeg**.
 
 Progetto personale di **Meko**, progettato con una pipeline audio pulita (zero AutoTune, zero effetti Chorus o vocoder applicati prima dell'inferenza RVC, allineamento rigoroso a `0.0s`) e un'interfaccia ispirata ai blog e journal kawaii dei primi anni 2000.
 
@@ -38,8 +38,8 @@ Progetto personale di **Meko**, progettato con una pipeline audio pulita (zero A
 ## Struttura del repository
 
 ```text
-COVER-STUDIO-BELLISSIMO/
-|-- AI_Cover_Studio/
+MEKO-COVER-STUDIO/
+|-- cartella dello studio/
 |   |-- app.py                  # Applicazione principale Gradio + pipeline backend
 |   |-- make_sprites.py         # Generatore degli asset pixel art locali (sfondo e sprite)
 |   |-- avvia_studio.bat        # Script di avvio rapido per Windows
@@ -58,13 +58,13 @@ COVER-STUDIO-BELLISSIMO/
 `-- .gitignore                  # Esclude venv, modelli, pesi binari, audio e output
 ```
 
-*(L'ambiente virtuale `venv/` viene rilevato automaticamente sia dentro `COVER-STUDIO-BELLISSIMO/venv/` sia nella cartella superiore `../venv/`.)*
+L'ambiente virtuale va creato nella cartella `venv/` alla radice del repository. Il launcher usa quello accanto al progetto e non dipende dal percorso in cui il repository è stato scaricato.
 
 ---
 
 ## Architettura della pipeline audio
 
-Ogni generazione eseguita da `AI_Cover_Studio/app.py` segue cinque fasi sequenziali nella cartella dedicata `AI_Cover_Studio/output/<nome_canzone>/`:
+Ogni generazione eseguita da `app.py` segue cinque fasi sequenziali nella cartella dedicata `output/<nome_canzone>/` della cartella dello studio:
 
 ### Step 1 - Acquisizione audio (`yt-dlp`)
 - Se l'input inizia con `http://`, `https://` o contiene `youtube.com` / `youtu.be`, viene trattato come URL diretto; altrimenti viene cercato il primo risultato su YouTube tramite `ytsearch1:<titolo>`.
@@ -158,8 +158,9 @@ git clone https://github.com/seremeko/cover-studio-bellissimo.git
 cd cover-studio-bellissimo
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pip install gradio
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install gradio
 ```
 
 ---
@@ -167,12 +168,13 @@ pip install gradio
 ## Avvio rapido
 
 ### Su Windows con doppio click
-Esegui `avvia_studio.bat` (presente nella cartella `AI_Cover_Studio` o copiato sul Desktop): avvia `app.py` con flag `-u` usando il Python del `venv` e apre automaticamente il browser su `http://127.0.0.1:7860`.
+Avvia `avvia_studio.bat` dalla cartella dello studio (non spostare il file sul Desktop). Il launcher trova il repository in base alla propria posizione e usa `venv\Scripts\python.exe`; il browser si apre automaticamente su `http://127.0.0.1:7860`.
 
 ### Da terminale
 
+Apri un terminale nella cartella che contiene `app.py`, poi esegui:
+
 ```powershell
-cd AI_Cover_Studio
 ..\venv\Scripts\python.exe -u app.py
 ```
 
@@ -203,7 +205,7 @@ models/
 
 ## Script standalone nella root
 
-Oltre alla web app `AI_Cover_Studio/app.py`, la root conserva gli script modulari originali della pipeline:
+Oltre alla web app `app.py`, la root conserva gli script modulari originali della pipeline:
 
 - `phase1_download.py`: download di tracce YouTube in `.wav` con `yt-dlp`.
 - `phase2_demucs.py`: separazione `--two-stems=vocals` con `htdemucs`.

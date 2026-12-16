@@ -51,17 +51,7 @@ MODELS_DIR = os.path.join(PROJECT_ROOT, "models")
 OUTPUT_DIR = os.path.join(APP_DIR, "output")
 RVC_DIR = os.path.join(PROJECT_ROOT, "rvc_cli")
 
-_exe_venv = os.path.abspath(os.path.join(os.path.dirname(sys.executable), ".."))
-_local_venv = os.path.join(PROJECT_ROOT, "venv")
-_parent_venv = os.path.abspath(os.path.join(PROJECT_ROOT, "..", "venv"))
-if os.path.isdir(os.path.join(_exe_venv, "Scripts")):
-    VENV_DIR = _exe_venv
-elif os.path.isdir(_local_venv):
-    VENV_DIR = _local_venv
-else:
-    VENV_DIR = _parent_venv
-
-VENV_SCRIPTS = os.path.join(VENV_DIR, "Scripts")
+VENV_DIR = sys.prefix
 FFMPEG_DIR = os.path.join(
     VENV_DIR, "Lib", "site-packages", "static_ffmpeg", "bin", "win32"
 )
@@ -82,8 +72,13 @@ if not os.path.exists(FFPROBE_EXE):
 AudioSegment.converter = FFMPEG_EXE
 AudioSegment.ffprobe = FFPROBE_EXE
 
-YT_DLP_EXE = os.path.join(VENV_SCRIPTS, "yt-dlp.exe")
-DEMUCS_EXE = os.path.join(VENV_SCRIPTS, "demucs.exe")
+YT_DLP_CMD = [sys.executable, "-m", "yt_dlp"]
+DEMUCS_CMD = [sys.executable, "-m", "demucs"]
+YT_DLP_FFMPEG_ARGS = (
+    ["--ffmpeg-location", FFMPEG_DIR]
+    if os.path.isdir(FFMPEG_DIR)
+    else []
+)
 
 # Global cache of scanned models: {label: {"pth": ..., "index": ...}}
 MODEL_REGISTRY: dict[str, dict[str, str]] = {}
@@ -784,7 +779,7 @@ def _github_get_json(url: str):
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "AI-Cover-Studio",
+            "User-Agent": "Meko-Cover-Studio",
             "Accept": "application/vnd.github+json",
         },
     )
@@ -1555,7 +1550,17 @@ def train_rvc_voice(
             yield emit("Separazione Demucs")
             sep_dir = os.path.join(datasets_root, "separated")
             subprocess.run(
-                [DEMUCS_EXE, "--two-stems=vocals", "-n", "htdemucs", "-j", str(cpu_n), "-o", sep_dir, *converted_wavs],
+                [
+                    *DEMUCS_CMD,
+                    "--two-stems=vocals",
+                    "-n",
+                    "htdemucs",
+                    "-j",
+                    str(cpu_n),
+                    "-o",
+                    sep_dir,
+                    *converted_wavs,
+                ],
                 check=True,
             )
             for idx, wpath in enumerate(converted_wavs):
@@ -2040,7 +2045,7 @@ def generate_cover(
         yield log(f"[STEP 1/5] Risoluzione titolo per: {yt_target}"), None
         try:
             title_proc = subprocess.run(
-                [YT_DLP_EXE, "--get-title", "--no-playlist", yt_target],
+                [*YT_DLP_CMD, "--get-title", "--no-playlist", yt_target],
                 capture_output=True,
                 text=True,
                 check=True,
@@ -2061,8 +2066,8 @@ def generate_cover(
             if os.path.exists(original_wav):
                 os.remove(original_wav)
             dl_cmd = [
-                YT_DLP_EXE,
-                "--ffmpeg-location", FFMPEG_DIR if os.path.isdir(FFMPEG_DIR) else os.path.dirname(FFMPEG_EXE),
+                *YT_DLP_CMD,
+                *YT_DLP_FFMPEG_ARGS,
                 "--no-playlist",
                 "-x",
                 "--audio-format", "wav",
@@ -2094,7 +2099,7 @@ def generate_cover(
 
         sep_out_dir = os.path.join(work_dir, "separated")
         demucs_cmd = [
-            DEMUCS_EXE,
+            *DEMUCS_CMD,
             "--two-stems=vocals",
             "-n", "htdemucs",
             "-j", cpu_jobs,
@@ -3087,7 +3092,7 @@ button:active {{
 HEADER_HTML = """
 <div class="journal-header">
     <div>
-        <div class="journal-title">ai cover studio</div>
+        <div class="journal-title">Meko Cover Studio</div>
         <p class="journal-subtitle">little vocaloid covers, rvc v2 models, and cozy mixes.</p>
     </div>
     <div class="journal-header-right">
@@ -3110,7 +3115,7 @@ HEADER_HTML = """
 SIDEBAR_HTML = f"""
 <div class="sidebar-heading">ABOUT</div>
 <p class="sidebar-text">
-    ciao! sono <b>Meko</b> e questo è il mio studio personale di <b>AI Cover</b>.
+    ciao! sono <b>Meko</b> e questo è il mio studio personale per creare cover vocali.
     Nasce per creare cover Vocaloid e personalizzate in locale da YouTube o da file MP3/MP4 sul PC, senza passare da servizi online.
 </p>
 
@@ -3169,7 +3174,7 @@ CHIBI_STAGE_HTML = f"""
 </div>
 """
 
-with gr.Blocks(title="ai cover studio // kawaii journal") as demo:
+with gr.Blocks(title="Meko Cover Studio // kawaii journal") as demo:
     gr.HTML(HEADER_HTML, elem_classes=["journal-header-block"])
 
     with gr.Row(equal_height=False):
@@ -3413,7 +3418,7 @@ with gr.Blocks(title="ai cover studio // kawaii journal") as demo:
                         )
                         tts_text_input = gr.Textbox(
                             label="Testo da far dire alla voce RVC",
-                            placeholder="Es: Ciao! Sono Miku e questo e AI Cover Studio!",
+                            placeholder="Es: Ciao! Sono Miku e questo e Meko Cover Studio!",
                             lines=4,
                         )
                         with gr.Row():
